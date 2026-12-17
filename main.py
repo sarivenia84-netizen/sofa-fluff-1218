@@ -21,13 +21,12 @@ def main():
     if img.size != (1024, 1024):
         img = img.resize((1024, 1024), Image.LANCZOS)
 
-    # Verify /output is writable
+    # Create output directory if needed, then verify writability
     output_dir = "/output"
+    os.makedirs(output_dir, exist_ok=True)
     if not os.access(output_dir, os.W_OK):
         print(f"Error: /output directory is not writable", file=sys.stderr)
         sys.exit(1)
-
-    os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "entry.png")
     try:
         img.save(output_path, "PNG")
