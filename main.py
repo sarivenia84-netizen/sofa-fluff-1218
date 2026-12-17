@@ -5,6 +5,7 @@ Reads entry.jpg and writes /output/entry.png using PIL.
 """
 
 import os
+import sys
 from PIL import Image
 
 
@@ -13,12 +14,26 @@ def main():
     image_path = os.path.join(script_dir, "entry.jpg")
 
     img = Image.open(image_path)
-    img = img.convert("RGB")
-    img = img.resize((1024, 1024))
+    # Ensure RGB mode
+    if img.mode != "RGB":
+        img = img.convert("RGB")
+    # Ensure exact 1024x1024 size with LANCZOS resampling
+    if img.size != (1024, 1024):
+        img = img.resize((1024, 1024), Image.LANCZOS)
 
-    os.makedirs("/output", exist_ok=True)
-    output_path = "/output/entry.png"
-    img.save(output_path, "PNG")
+    # Verify /output is writable
+    output_dir = "/output"
+    if not os.access(output_dir, os.W_OK):
+        print(f"Error: /output directory is not writable", file=sys.stderr)
+        sys.exit(1)
+
+    os.makedirs(output_dir, exist_ok=True)
+    output_path = os.path.join(output_dir, "entry.png")
+    try:
+        img.save(output_path, "PNG")
+    except OSError as e:
+        print(f"Error saving PNG: {e}", file=sys.stderr)
+        sys.exit(1)
 
     print(f"Saved PNG to {output_path}")
 
